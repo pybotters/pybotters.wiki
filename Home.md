@@ -93,7 +93,7 @@ async def main():
         print(data)
 ```
 
-インターフェースの詳細は `aiohttp` の[リファレンス](https://docs.aiohttp.org/en/stable/client_reference.html#response-object)を確認してください。
+インターフェースの詳細は [aiohttpのリファレンス](https://docs.aiohttp.org/en/stable/client_reference.html#response-object) を確認してください。
 
 ## WebSocket API
 
@@ -125,10 +125,17 @@ async def main():
             # send_str='{"foo":"bar"}',
             # hdlr_str=print_hander,
         )
+        # await wstask
 ```
 
 戻り値は `asyncio.Task` です。
 呼び出し時の `send_*`, `hdlr_*` でハンドリングでき、またタスク内でWebSocketの切断時は自動的に再接続されるため、戻り値に対して操作する必要は基本的にはありません。
+
+> NOTE:  
+上記のコードを実行しても `main` ルーチンではWebSocket接続後すぐにプログラムは終了してしまい、受信メッセージはprintされません。
+(※通常であればこのあとにbotロジックを記載するでしょう。)
+そこで `ws_connect` の戻り値は無限ループタスクなので、`await wstask` とすることでプログラムの終了を防ぎハンドラの動作を確認することができます。
+
 
 ### DataStore
 
