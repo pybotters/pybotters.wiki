@@ -1,0 +1,140 @@
+# Installation
+
+```sh
+pip install -U git+https://github.com/MtkN1/pybotters
+```
+
+# Getting Started
+
+`pybotters` を利用するにはまずは最初にパッケージをimportしましょう。
+
+```python
+import pybotters
+```
+
+## API Client
+
+`pybotters` のAPIクライアントは非同期I/Oのクラスです。`pybotters.Client` クラスを非同期関数の中からコンテキストマネージャーで開いてインスタンスを生成しましょう。
+
+```python
+async def main():
+    async with pybotters.Client() as client:
+        ...
+```
+
+自動API認証機能を利用するためには引数 `apis` にAPIキー・シークレットの情報を渡します。
+
+```python
+apis = {
+    'bybit': ['BYBIT_API_KEY', 'BYBIT_API_SECRET'],
+    'btcmex': ['BTCMEX_API_KEY', 'BTCMEX_API_SECRET'],
+    'binance': ['BINANCE_API_KEY', 'BINANCE_API_SECRET'],
+}
+
+async def main():
+    async with pybotters.Client(apis=apis) as client:
+        ...
+```
+
+各取引所に対応する `apis` のキー名は、こちらの表から設定してください。
+
+| Exchange | `apis` Key Name |
+| --- | --- |
+| Binance | `binance`<br>`binance_testnet` |
+| Bybit | `bybit`<br>`bybit_testnet` |
+| FTX | `ftx` |
+| BitMEX | `bitmex`<br>`bitmex_testnet` |
+| BTCMEX | `btcmex` |
+| GMO Coin | `gmocoin` |
+| bitFlyer | `bitflyer` |
+| Liquid | `liquid` | 
+| bitbank | `bitbank` |
+
+## REST API
+
+REST APIを利用するためには `request`, `get`, `post`, `put`, `delete` メソッドがあります。
+いずれも非同期なので `await` で呼び出してください。
+
+```python
+async def main():
+    async with pybotters.Client(apis=apis) as client:
+        r = await client.request('GET', 'https://...')
+        r = await client.get('https://...', params={'foo': 'bar'})
+        r = await client.post('https://...', data={'foo': 'bar'})
+        r = await client.put('https://...', data={'foo': 'bar'})
+        r = await client.delete('https://...', data={'foo': 'bar'})
+```
+
+> NOTE:  
+HTTPリクエストの特性上、`GET` メソッドの場合は引数 `params` にパラメーター(クエリストリング)を指定します。
+それ以外のHTTPメソッドは引数 `data` にパラメーター(リクエストボディ)を指定します。
+
+クライアントクラスの生成時に引数 `base_url` を指定しておくことでホスト名の省略が可能です。
+単一の取引所のみ利用する場合に便利です。
+※ `base_url` はWebSocket APIのURLには適応されません。
+
+```python
+async def main():
+    async with pybotters.Client(apis=apis, base_url='https://api.bybit.com') as client:
+        r = await client.get('/v2/private/order', params={'symbol': 'BTCUSD'})
+        r = await client.post('/v2/private/order/create', data={'symbol': 'BTCUSD'})
+```
+
+戻り値はライブラリ `aiohttp.ClientResponse` のインターフェースです。
+`status` プロパティでHTTPステータスを取得できます。
+`json`, `text` メソッドでレスポンスボディを取得できます。
+
+```python
+async def main():
+    async with pybotters.Client(apis=apis) as client:
+        r = await client.get('https://...', params={'foo': 'bar'})
+        print(r.status)
+        data = await r.json()
+        print(data)
+```
+
+インターフェースの詳細は `aiohttp` の[リファレンス](https://docs.aiohttp.org/en/stable/client_reference.html#response-object)を確認してください。
+
+## WebSocket API
+
+WebSocket APIを利用するためには `ws_connect` メソッドを利用します。
+メソッドは非同期なので `await` で呼び出してください。
+
+```python
+async def main():
+    async with pybotters.Client(apis=apis) as client:
+        wstask = await client.ws_connect('wss://...')
+```
+
+しかしWebScoketに接続しただけでは受信データは何も処理されません。
+
+引数 `send_json`, `hdlr_json` にそれぞれ接続時に送信するメッセージオブジェクト、受信したメッセージを処理するハンドラ関数を指定します。
+文字列で処理したい場合は `send_str`, `hdlr_str` を指定します。
+
+```python
+def print_hander(msg, ws):
+    print(msg)
+
+async def main():
+    async with pybotters.Client(apis=apis) as client:
+        wstask = await client.ws_connect(
+            'wss://...',
+            send_json={'foo': 'bar'},
+            hdlr_json=print_hander,
+            # OR
+            # send_str='{"foo":"bar"}',
+            # hdlr_str=print_hander,
+        )
+```
+
+戻り値は `asyncio.Task` です。
+呼び出し時の `send_*`, `hdlr_*` でハンドリングでき、またタスク内でWebSocketの切断時は自動的に再接続されるため、戻り値に対して操作する必要は基本的にはありません。
+
+### DataStore
+
+`pybotters` は各取引所のWebSocketで受信したメッセージを処理して扱いやすい形式で保管する `DataStore` クラスを実装しています。
+上記では単純なprintハンドラを利用しましたが、本格的にWebSocketのデータを扱いたい場合は `DataStore` クラスのハンドラを利用しましょう。
+
+---
+
+to be written ...
