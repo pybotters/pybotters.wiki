@@ -73,11 +73,13 @@ HTTPリクエストの特性上、`GET` メソッドの場合は引数 `params` 
 単一の取引所のみ利用する場合に便利です。
 ※ `base_url` はWebSocket APIのURLには適応されません。
 
+以下はBybitで利用する例です。
+
 ```python
 async def main():
     async with pybotters.Client(apis=apis, base_url='https://api.bybit.com') as client:
         r = await client.get('/v2/private/order', params={'symbol': 'BTCUSD'})
-        r = await client.post('/v2/private/order/create', data={'symbol': 'BTCUSD'})
+        r = await client.post('/v2/private/order/create', data={'symbol': 'BTCUSD', ...: ...})
 ```
 
 戻り値はライブラリ `aiohttp.ClientResponse` のインターフェースです。
@@ -132,15 +134,38 @@ async def main():
 呼び出し時の `send_*`, `hdlr_*` でハンドリングでき、またタスク内でWebSocketの切断時は自動的に再接続されるため、戻り値に対して操作する必要は基本的にはありません。
 
 > NOTE:  
-上記のコードを実行しても `main` ルーチンではWebSocket接続後すぐにプログラムは終了してしまい、受信メッセージはprintされません。
+上記のコードを実行しても `main` ルーチンではWebSocket接続後何も処理がないためプログラムは終了してしまい、受信メッセージはprintされません。
 (※通常であればこのあとにbotロジックを記載するでしょう。)
-そこで `ws_connect` の戻り値は無限ループタスクなので、`await wstask` とすることでプログラムの終了を防ぎハンドラの動作を確認することができます。
+そこで `ws_connect` の戻り値は無限ループタスクなので、それを利用して `await wstask` とすることで(上記ではコメントアウトされています)プログラムの終了を防ぎハンドラの動作を確認することができます。
 
 
 ### DataStore
 
 `pybotters` は各取引所のWebSocketで受信したメッセージを処理して扱いやすい形式で保管する `DataStore` クラスを実装しています。
-上記では単純なprintハンドラを利用しましたが、本格的にWebSocketのデータを扱いたい場合は `DataStore` クラスのハンドラを利用しましょう。
+上記では単純なprintハンドラを利用しましたが、ポジション自炊など本格的にWebSocketのデータを扱いたい場合は `DataStore` クラスのハンドラを利用しましょう。
+
+WebSocketのデータ形式は取引所ごとに違うのでそれぞれ別のクラスを実装しています。
+以下はBybitでポジションを監視する例です。
+
+```python
+async def main():
+    async with pybotters.Client(apis=apis) as client:
+        store = pybotters.BybitDataStore()
+        wstask = await client.ws_connect(
+            'wss://stream.bybit.com/realtime',
+            send_json={
+                'op': 'subscribe',
+                'args': ['position'],
+            },
+            hdlr_json=store.onmessage,
+        )
+        # Ctrl+C to break
+        while True:
+            await store.wait()
+            print(store.position_inverse.find())
+```
+
+各取引所での使用方法は👉 *DataStoreのWikiページへ[WIP]*
 
 ---
 
