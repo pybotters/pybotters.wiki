@@ -42,13 +42,13 @@ async def main():
 | --- | --- |
 | Binance | `binance`<br>`binance_testnet` |
 | Bybit | `bybit`<br>`bybit_testnet` |
-| FTX [WIP] | `ftx` |
-| BitMEX [WIP] | `bitmex`<br>`bitmex_testnet` |
+| FTX  | `ftx` |
+| BitMEX  | `bitmex`<br>`bitmex_testnet` |
 | BTCMEX | `btcmex` |
-| GMO Coin [WIP] | `gmocoin` |
-| bitFlyer [WIP] | `bitflyer` |
-| Liquid [WIP] | `liquid` | 
-| bitbank [WIP] | `bitbank` |
+| GMO Coin  | `gmocoin` |
+| bitFlyer  | `bitflyer` |
+| Liquid  | `liquid` | 
+| bitbank  | `bitbank` |
 
 ## REST API
 
