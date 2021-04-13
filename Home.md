@@ -139,7 +139,7 @@ async def main():
 そこで `ws_connect` の戻り値は無限ループタスクなので、それを利用して `await wstask` とすることで(上記ではコメントアウトされています)プログラムの終了を防ぎハンドラの動作を確認することができます。
 
 
-### DataStore
+## DataStore
 
 `pybotters` は各取引所のWebSocketで受信したメッセージを処理して扱いやすい形式で保管する `DataStore` クラスを実装しています。
 上記では単純なprintハンドラを利用しましたが、ポジション自炊など本格的にWebSocketのデータを扱いたい場合は `DataStore` クラスのハンドラを利用しましょう。
@@ -165,7 +165,70 @@ async def main():
             print(store.position_inverse.find())
 ```
 
-各取引所での使用方法は👉 *DataStoreのWikiページへ[WIP]*
+上記を段階を踏んで解説しましょう。
+まず最初に **データストアインターフェース** クラスを生成します。
+このインターフェースクラスは複数の **データストア** を持っており、いわゆる複数のテーブルを持つデータベースのようなものです。
+
+```python
+store = pybotters.BybitDataStore()
+```
+
+データストアには辞書のようにしてアクセスすることができます。
+取引所モデルによってはメンバ変数として定義してあります。
+
+```python
+# dictionary access
+store['order']
+# member access
+store.order
+```
+
+データストアは `get` メソッドと `find` メソッドでデータを参照することができます。
+
+`get` メソッドは引数にデータストアのキーを指定し、一意のアイテムを取得することができます。
+データストアのキーは `_keys` メンバで確認できます。
+
+`find` メソッドは引数に指定した辞書に部分一致する全てのアイテムをリストで取得することができます。
+無指定の場合はデータストアに全てのアイテムを取得します。
+
+```python
+print(store.order._keys)
+# ['order_id']
+
+store.order.get({'order_id': 'aabbccdd'})
+# {'order_id': 'aabbccdd', 'symbol': 'BTCUSD', ...: ...}
+
+store.order.get({'order_id': 'zzzzzzzz'})
+# None
+
+store.order.find({'symbol': 'BTCUSD', 'side': 'Buy'})
+# [
+#     {'order_id': 'aabbccdd', 'symbol': 'BTCUSD', 'side': 'Buy', ...: ...},
+#     {'order_id': 'eeffgghh', 'symbol': 'BTCUSD', 'side': 'Buy', ...: ...},
+# ]
+
+store.order.find({'order_id': 'zzzzzzzz'})
+# []
+
+store.order.find()
+# [
+#     {'order_id': 'aabbccdd', 'side': 'Buy', ...: ...},
+#     {'order_id': 'eeffgghh', 'side': 'Buy', ...: ...},
+#     {'order_id': 'iijjkkll', 'side': 'Sell', ...: ...},
+# ]
+```
+
+データストアインターフェース、データストアクラスは `wait` メソッドでWebSocketメッセージの受信があるまで待機することが可能です。
+
+データストアインターフェースの `wait` は何かしらのトピックのデータ受信するまで待機します。
+
+データストアの `wait` は該当のトピックの受信まで待機します。
+
+```python
+await store.wait()
+
+await store.order.wait()
+```
 
 ---
 
