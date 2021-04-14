@@ -1,12 +1,17 @@
-# Installation
-
-```sh
-pip install -U git+https://github.com/MtkN1/pybotters
-```
-
 # Getting Started
 
-`pybotters` を利用するにはまずは最初にパッケージをimportしましょう。
+## Installation
+
+`pybotters` をお使いの環境にpip installしましょう。
+
+```sh
+pip install pybotters
+```
+
+> NOTE:  
+パッケージアップデートの際はpip installに `-U` オプションを付けてください。
+
+インストールできたらまずはコード内で `pybotters` パッケージをimportしましょう！
 
 ```python
 import pybotters
@@ -23,12 +28,14 @@ async def main():
 ```
 
 自動API認証機能を利用するためには引数 `apis` にAPIキー・シークレットの情報を渡します。
+`apis` の情報を渡した取引所はREST/WebSocket APIを叩いた際、ホスト名を判別し自動で認証情報の付与が行われます。
 
 ```python
 apis = {
     'bybit': ['BYBIT_API_KEY', 'BYBIT_API_SECRET'],
     'btcmex': ['BTCMEX_API_KEY', 'BTCMEX_API_SECRET'],
     'binance': ['BINANCE_API_KEY', 'BINANCE_API_SECRET'],
+    ...: [..., ...],
 }
 
 async def main():
@@ -40,13 +47,13 @@ async def main():
 
 | Exchange | `apis` Key Name |
 | --- | --- |
-| Binance | `binance`<br>`binance_testnet` |
 | Bybit | `bybit`<br>`bybit_testnet` |
+| Binance | `binance`<br>`binance_testnet` |
 | FTX  | `ftx` |
-| BitMEX  | `bitmex`<br>`bitmex_testnet` |
 | BTCMEX | `btcmex` |
-| GMO Coin  | `gmocoin` |
+| BitMEX  | `bitmex`<br>`bitmex_testnet` |
 | bitFlyer  | `bitflyer` |
+| GMO Coin  | `gmocoin` |
 | Liquid  | `liquid` | 
 | bitbank  | `bitbank` |
 
@@ -95,7 +102,7 @@ async def main():
         print(data)
 ```
 
-インターフェースの詳細は [aiohttpのリファレンス](https://docs.aiohttp.org/en/stable/client_reference.html#response-object) を確認してください。
+その他のインターフェースの詳細は [aiohttpのリファレンス](https://docs.aiohttp.org/en/stable/client_reference.html#response-object) を確認してください。
 
 ## WebSocket API
 
@@ -131,7 +138,7 @@ async def main():
 ```
 
 戻り値は `asyncio.Task` です。
-呼び出し時の `send_*`, `hdlr_*` でハンドリングでき、またタスク内でWebSocketの切断時は自動的に再接続されるため、戻り値に対して操作する必要は基本的にはありません。
+開始したWebSocketタスクではコネクション切断時は自動的に再接続が行われるので、基本的には戻り値のタスクに対して操作する必要はありません。
 
 > NOTE:  
 上記のコードを実行しても `main` ルーチンではWebSocket接続後何も処理がないためプログラムは終了してしまい、受信メッセージはprintされません。
@@ -142,10 +149,10 @@ async def main():
 ## DataStore
 
 `pybotters` は各取引所のWebSocketで受信したメッセージを処理して扱いやすい形式で保管する `DataStore` クラスを実装しています。
-上記では単純なprintハンドラを利用しましたが、ポジション自炊など本格的にWebSocketのデータを扱いたい場合は `DataStore` クラスのハンドラを利用しましょう。
+上記では単純なprintハンドラを利用しましたが、オーダー管理・ポジション自炊など本格的にWebSocketのデータを扱いたい場合は `DataStore` クラスのハンドラを利用しましょう。
 
 WebSocketのデータ形式は取引所ごとに違うのでそれぞれ別のクラスを実装しています。
-以下はBybitでポジションを監視する例です。
+以下はBybitでオーダーを監視する例です。
 
 ```python
 async def main():
@@ -155,14 +162,14 @@ async def main():
             'wss://stream.bybit.com/realtime',
             send_json={
                 'op': 'subscribe',
-                'args': ['position'],
+                'args': ['order'],
             },
             hdlr_json=store.onmessage,
         )
         # Ctrl+C to break
         while True:
             await store.wait()
-            print(store.position_inverse.find())
+            print(store.order.find())
 ```
 
 上記を段階を踏んで解説しましょう。
@@ -171,6 +178,17 @@ async def main():
 
 ```python
 store = pybotters.BybitDataStore()
+```
+
+生成したストアインターフェースの `onmessage` 関数はWebSocket用のハンドラです。
+クライアントの `ws_connect` メソッドの引数 `hdlr_json` に渡します。
+WebSocket接続後、受信データがデータストアで処理されるようになります。
+
+```python
+await client.ws_connect(
+    ...,
+    hdlr_json=store.onmessage,
+)
 ```
 
 データストアには辞書のようにしてアクセスすることができます。
@@ -183,53 +201,57 @@ store['order']
 store.order
 ```
 
+データストアインターフェース及びデータストアクラスは `wait` メソッドでWebSocketメッセージの受信があるまで待機することができます。
+
+データストアインターフェースの `wait` メソッドはWebSocketで何かメッセージを受信するまで待機します。
+データストアの `wait` メソッドはそのストアに関するメッセージを受信するまで待機します。
+
+上記の例ではオーダーしかトピックを購読していないので `await store.wait()` で受信を待機しています。
+
+```python
+# onmessage wait
+await store.wait()
+# order store wait
+await store.order.wait()
+```
+
 データストアは `get` メソッドと `find` メソッドでデータを参照することができます。
 
 `get` メソッドは引数にデータストアのキーを指定し、一意のアイテムを取得することができます。
 データストアのキーは `_keys` メンバで確認できます。
 
 `find` メソッドは引数に指定した辞書に部分一致する全てのアイテムをリストで取得することができます。
-無指定の場合はデータストアに全てのアイテムを取得します。
+指定しない場合はデータストアの全てのアイテムを取得します。
 
 ```python
 print(store.order._keys)
 # ['order_id']
 
-store.order.get({'order_id': 'aabbccdd'})
-# {'order_id': 'aabbccdd', 'symbol': 'BTCUSD', ...: ...}
+print(store.order.get({'order_id': 'aabbccdd'}))
+# {'order_id': 'aabbccdd', 'symbol': 'BTCUSD', 'side': 'Buy', ...: ...}
 
-store.order.get({'order_id': 'zzzzzzzz'})
+print(store.order.get({'order_id': 'zzzzzzzz'}))
 # None
 
-store.order.find({'symbol': 'BTCUSD', 'side': 'Buy'})
+print(store.order.find({'symbol': 'BTCUSD', 'side': 'Buy'}))
 # [
 #     {'order_id': 'aabbccdd', 'symbol': 'BTCUSD', 'side': 'Buy', ...: ...},
 #     {'order_id': 'eeffgghh', 'symbol': 'BTCUSD', 'side': 'Buy', ...: ...},
 # ]
 
-store.order.find({'order_id': 'zzzzzzzz'})
+print(store.order.find({'order_id': 'zzzzzzzz'}))
 # []
 
-store.order.find()
+print(store.order.find())
 # [
-#     {'order_id': 'aabbccdd', 'side': 'Buy', ...: ...},
-#     {'order_id': 'eeffgghh', 'side': 'Buy', ...: ...},
-#     {'order_id': 'iijjkkll', 'side': 'Sell', ...: ...},
+#     {'order_id': 'aabbccdd', 'symbol': 'BTCUSD', 'side': 'Buy', ...: ...},
+#     {'order_id': 'eeffgghh', 'symbol': 'BTCUSD', 'side': 'Buy', ...: ...},
+#     {'order_id': 'iijjkkll', 'symbol': 'BTCUSD', 'side': 'Sell', ...: ...},
 # ]
-```
-
-データストアインターフェース、データストアクラスは `wait` メソッドでWebSocketメッセージの受信があるまで待機することが可能です。
-
-データストアインターフェースの `wait` は何かしらのトピックのデータ受信するまで待機します。
-
-データストアの `wait` は該当のトピックの受信まで待機します。
-
-```python
-await store.wait()
-
-await store.order.wait()
 ```
 
 ---
 
-to be written ...
+**Next Page**
+
+👉[Example Wikiページ](https://github.com/MtkN1/pybotters/wiki/Example) で `pybotters` を利用したbotの実装例を紹介します。
