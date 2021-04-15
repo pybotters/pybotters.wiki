@@ -3,7 +3,7 @@
 
 このページでは `pybotters` を利用したbotの実装例を紹介します。
 
-## Bybit
+## Bybit インバース無期限契約
 
 ### 低頻度botのサンプル
 
@@ -88,6 +88,17 @@ async def main():
     async with pybotters.Client(apis=apis, base_url='https://api.bybit.com') as client:
         # データストアのインスタンスを生成する
         store = pybotters.BybitDataStore()
+
+        # REST API由来のデータを初期データとしてデータストアに挿入する
+        ## 並列リクエスト
+        resps = await asyncio.gather(
+            client.get('/v2/private/order', params={'symbol': 'BTCUSD'}),
+            client.get('/v2/private/position/list', params={'symbol': 'BTCUSD'}),
+        )
+        order, position = await asyncio.gather(*[r.json() for r in resps])
+        ## 🚧今後のアップデートで仕様変更予定
+        store.order._onresponse(order['result'])
+        store.position_inverse._onresponse(position['result'])
 
         # WebSocket接続
         wstask = await client.ws_connect(
