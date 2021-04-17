@@ -25,6 +25,8 @@ import pybotters
 async def main():
     async with pybotters.Client() as client:
         ...
+
+asyncio.run(main())
 ```
 
 自動API認証機能を利用するためには引数 `apis` にAPIキー・シークレットの情報を渡します。
@@ -41,6 +43,8 @@ apis = {
 async def main():
     async with pybotters.Client(apis=apis) as client:
         ...
+
+asyncio.run(main())
 ```
 
 各取引所に対応する `apis` のキー名は、こちらの表から設定してください。
