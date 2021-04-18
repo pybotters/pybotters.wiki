@@ -9,7 +9,8 @@ pip install pybotters
 ```
 
 > NOTE:  
-パッケージアップデートの際はpip installに `-U` オプションを付けてください。
+パッケージアップデートの際はこちらのコマンドを利用してください。  
+`pip install --upgrade pybotters`
 
 インストールできたらまずはコード内で `pybotters` パッケージをimportしましょう！
 
@@ -37,7 +38,7 @@ apis = {
     'bybit': ['BYBIT_API_KEY', 'BYBIT_API_SECRET'],
     'btcmex': ['BTCMEX_API_KEY', 'BTCMEX_API_SECRET'],
     'binance': ['BINANCE_API_KEY', 'BINANCE_API_SECRET'],
-    ...: [..., ...],
+    '...': ['...', '...'],
 }
 
 async def main():
