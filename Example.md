@@ -103,7 +103,7 @@ async def main():
         # WebSocket接続
         wstask = await client.ws_connect(
             'wss://stream.bybit.com/realtime',
-            send_json={'op': 'subscribe': 'args': [
+            send_json={'op': 'subscribe', 'args': [
                 'orderBookL2_25.BTCUSD',
                 'trade.BTCUSD',
                 'instrument_info.100ms.BTCUSD',
