@@ -47,6 +47,24 @@ async def main():
 asyncio.run(main())
 ```
 
+または、API情報をJSON形式で保存している場合、ディレクトリパスを渡すことで読み込むことが可能です。
+
+`api.json`
+```JSON
+{
+    "bybit": ["BYBIT_API_KEY", "BYBIT_API_SECRET"],
+    "btcmex": ["BTCMEX_API_KEY", "BTCMEX_API_SECRET"],
+    "binance": ["BINANCE_API_KEY", "BINANCE_API_SECRET"],
+    "....": ["...", "..."]
+}
+```
+
+```python
+async def main():
+    async with pybotters.Client(apis='apis.json') as client:
+        ...
+```
+
 各取引所に対応する `apis` のキー名は、こちらの表から設定してください。
 
 | Exchange | `apis` Key Name |
@@ -80,22 +98,11 @@ async def main():
 HTTPリクエストの特性上、`GET` メソッドの場合は引数 `params` にパラメーター(クエリストリング)を指定します。
 それ以外のHTTPメソッドは引数 `data` にパラメーター(リクエストボディ)を指定します。
 
-クライアントクラスの生成時に引数 `base_url` を指定しておくことでホスト名の省略が可能です。
-単一の取引所のみ利用する場合に便利です。
-※ `base_url` はWebSocket APIのURLには適応されません。
-
-以下はBybitで利用する例です。
-
-```python
-async def main():
-    async with pybotters.Client(apis=apis, base_url='https://api.bybit.com') as client:
-        r = await client.get('/v2/private/order', params={'symbol': 'BTCUSD'})
-        r = await client.post('/v2/private/order/create', data={'symbol': 'BTCUSD', ...: ...})
-```
-
 戻り値はライブラリ `aiohttp.ClientResponse` のインターフェースです。
 `status` プロパティでHTTPステータスを取得できます。
 `json`, `text` メソッドでレスポンスボディを取得できます。
+
+その他のインターフェースの詳細は [aiohttpのリファレンス](https://docs.aiohttp.org/en/stable/client_reference.html#response-object) を確認してください。
 
 ```python
 async def main():
@@ -106,7 +113,29 @@ async def main():
         print(data)
 ```
 
-その他のインターフェースの詳細は [aiohttpのリファレンス](https://docs.aiohttp.org/en/stable/client_reference.html#response-object) を確認してください。
+クライアントクラスの生成時に引数 `base_url` を指定しておくことでホスト名の省略が可能です。
+単一の取引所のみ利用する場合に便利です。
+※ `base_url` はWebSocket(`ws_connect`メソッド)のURLには適応しません。
+
+以下はBybitで利用する例です。
+
+```python
+async def main():
+    async with pybotters.Client(apis=apis, base_url='https://api.bybit.com') as client:
+        r = await client.get('/v2/private/order', params={'symbol': 'BTCUSD'})
+        r = await client.post('/v2/private/order/create', data={'symbol': 'BTCUSD', ...: ...})
+```
+
+クライアントクラスの生成時に引数 `headers` を指定しておくことでデフォルトヘッダーの指定が可能です。
+リクエストメソッドでも上書きで使用できます。
+例えばFTXのサブアカウントを利用する場合に便利です。
+
+```python
+async def main():
+    async with pybotters.Client(apis=apis, base_url='https://ftx.com/api', headers={'FTX-SUBACCOUNT': 'my_subaccount_nickname'}) as client:
+        r = await client.get('...')
+        r = await client.get('...', headers={'FTX-SUBACCOUNT': 'my_alt_subaccount_nickname'})
+```
 
 ## WebSocket API
 
@@ -123,6 +152,7 @@ async def main():
 
 引数 `send_json`, `hdlr_json` にそれぞれ接続時に送信するメッセージオブジェクト、受信したメッセージを処理するハンドラ関数を指定します。
 文字列で処理したい場合は `send_str`, `hdlr_str` を指定します。
+また、接続時に複数のメッセージを送信したい場合はリスト形式のデータを引数に指定します。
 
 ```python
 def print_hander(msg, ws):
@@ -134,11 +164,15 @@ async def main():
             'wss://...',
             send_json={'foo': 'bar'},
             hdlr_json=print_hander,
-            # OR
+            # OR string
             # send_str='{"foo":"bar"}',
             # hdlr_str=print_hander,
+            #
+            # Multiple request
+            # send_json=[{'foo': 'bar'}, {'baz': 'qux'}],
+            # send_str=['{"foo": "bar"}', '{"baz": "qux"}'],
         )
-        # await wstask
+        await wstask
 ```
 
 戻り値は `asyncio.Task` です。
@@ -147,7 +181,8 @@ async def main():
 > NOTE:  
 上記のコードを実行しても `main` ルーチンではWebSocket接続後何も処理がないためプログラムは終了してしまい、受信メッセージはprintされません。
 (※通常であればこのあとにbotロジックを記載するでしょう。)
-そこで `ws_connect` の戻り値は無限ループタスクなので、それを利用して `await wstask` とすることで(上記ではコメントアウトされています)プログラムの終了を防ぎハンドラの動作を確認することができます。
+そこで `ws_connect` の戻り値は無限ループタスクなので、それを利用して `await wstask` とすることでプログラムの終了を防ぎハンドラの動作を確認することができます。
+これはpybottersでbotロジックではなくWebSocketアプリケーションを作成する際に便利です。
 
 
 ## DataStore
