@@ -68,17 +68,17 @@ async def main():
 
 各取引所に対応する `apis` のキー名は、こちらの表から設定してください。
 
-| Exchange | `apis` Key Name |
-| --- | --- |
-| Bybit | `bybit`<br>`bybit_testnet` |
-| Binance | `binance`<br>`binance_testnet` |
-| FTX  | `ftx` |
-| BTCMEX | `btcmex` |
-| BitMEX  | `bitmex`<br>`bitmex_testnet` |
-| bitFlyer  | `bitflyer` |
-| GMO Coin  | `gmocoin` |
-| Liquid  | `liquid` | 
-| bitbank  | `bitbank` |
+| Exchange | `apis` Key Name | API docs |
+| --- | --- | --- |
+| Bybit | `bybit`<br>`bybit_testnet` | [LINK](https://bybit-exchange.github.io/docs/inverse) |
+| Binance | `binance`<br>`binance_testnet` | [LINK](https://binance-docs.github.io/apidocs/spot/en/) |
+| FTX  | `ftx` | [LINK](https://docs.ftx.com/) |
+| BTCMEX | `btcmex` | [LINK](https://help.btcmex.com/hc/ja/articles/360035945452-API) |
+| BitMEX  | `bitmex`<br>`bitmex_testnet` | [LINK](https://www.bitmex.com/app/apiOverview) |
+| bitFlyer  | `bitflyer` | [LINK](https://lightning.bitflyer.com/docs) |
+| GMO Coin  | `gmocoin` | [LINK](https://api.coin.z.com/docs/) |
+| Liquid  | `liquid` | [LINK](https://document.liquid.com/) |
+| bitbank  | `bitbank` | [LINK](https://docs.bitbank.cc/) |
 
 ## REST API
 
