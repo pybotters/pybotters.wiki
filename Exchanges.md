@@ -8,18 +8,34 @@
 
 BybitのWebSocketはオーダー・ポジション等の初期値が送信されないのでRESTでの初期化が必要です。
 
-データストアの`initialize`メソッドの可変長引数にリクエストのコルーチンを渡します。
-そうすることで対応するデータストアの値が更新されます。
+初期化するにはデータストアの`initialize`メソッドを実行します。
+引数にはリクエストのコルーチンを可変長で渡します。
 
 ```python
 async def main():
     async with pybotters.Client(apis=apis, base_url='https://api.bybit.com') as client:
         store = pybotters.BybitDataStore()
         await store.initialize(
+            # Inverse
             client.get('/v2/private/order', params={'symbol': 'BTCUSD'}),
             client.get('/v2/private/position/list', params={'symbol': 'BTCUSD'}),
+            # USDT
+            client.get('/private/linear/order/search', params={'symbol': 'BTCUSDT'}),
+            client.get('/private/linear/position/list', params={'symbol': 'BTCUSDT'}),
+            client.get('/v2/private/wallet/balance', params={'coin': 'USDT'}),
         )
-        wstask = await client.ws_connect(`wss://stream.bybit.com/realtime`, send_json=...)
+        # Inverse
+        wstask = await client.ws_connect(
+            'wss://stream.bybit.com/realtime',
+            send_json={'op': 'subscribe', 'args': ['position', 'order']},
+            hdlr_json=store.onmessage,
+        )
+        # USDT
+        wstask = await client.ws_connect(
+            'wss://stream.bybit.com/realtime_private',
+            send_json={'op': 'subscribe', 'args': ['position', 'order', 'wallet']},
+            hdlr_json=store.onmessage,
+        )
 ```
 
 - 対応エンドポイント
@@ -88,8 +104,8 @@ async def main():
 
 FTXのWebSocketはオーダーの初期値が送信されないのでRESTでの初期化が必要です。
 
-データストアの`initialize`メソッドの可変長引数にリクエストのコルーチンを渡します。
-そうすることでオーダーのデータストアの値が更新されます。
+初期化するにはデータストアの`initialize`メソッドを実行します。
+引数にはリクエストのコルーチンを可変長で渡します。
 
 また、データストアにポジションを用意していますが、FTXのWebSocketにはポジション情報ありません。
 その代わりに`initialize`メソッドにポジションのエンドポイントを渡すことで、WebSocketの`fills`チャンネル受信時にREST APIを自動フェッチしてデータストアを更新する機能が有効化されます。(※`fills`チャンネルを購読してください。)
