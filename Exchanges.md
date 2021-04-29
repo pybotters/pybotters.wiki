@@ -1,0 +1,119 @@
+# Exchanges
+
+それぞれの取引所での固有の用法を記載します。
+
+## Bybit
+
+### Initialize
+
+BybitのWebSocketはオーダー・ポジション等の初期値が送信されないのでRESTでの初期化が必要です。
+
+データストアの`initialize`メソッドの可変長引数にリクエストのコルーチンを渡します。
+そうすることで対応するデータストアの値が更新されます。
+
+```python
+async def main():
+    async with pybotters.Client(apis=apis, base_url='https://api.bybit.com') as client:
+        store = pybotters.BybitDataStore()
+        await store.initialize(
+            client.get('/v2/private/order', params={'symbol': 'BTCUSD'}),
+            client.get('/v2/private/position/list', params={'symbol': 'BTCUSD'}),
+        )
+        wstask = await client.ws_connect(`wss://stream.bybit.com/realtime`, send_json=...)
+```
+
+- 対応エンドポイント
+  - オーダー
+    - `/v2/private/order`
+    - `/private/linear/order/search`
+    - `/futures/private/order`
+  - 条件付きオーダー
+    - `/v2/private/stop-order`
+    - `/private/linear/stop-order/search`
+    - `/futures/private/stop-order`
+  - ポジション
+    - `/v2/private/position/list`
+    - `/private/linear/position/list`
+    - `/futures/private/position/list`
+  - 残高
+    - `/v2/private/wallet/balance`
+
+## BTCMEX
+
+### Initialize
+
+BTCMEXのWebSocketは全ての必要な初期値が送信されます。
+その都合上、データストアの生成もWebSocketで初期データを受信したタイミングに行われます。(受信されるまではNoneになります。)
+
+```python
+async def main():
+    async with pybotters.Client() as client:
+        store = pybotters.BTCMEXDataStore()
+        wstask = await client.ws_connect(
+            'wss://www.btcmex.com/realtime',
+            send_json={'op': 'subscribe', 'args': ['orderBookL2_25:XBTUSD']},
+            hdlr_json=store.onmessage,
+        )
+        print(type(store.orderbook))
+        # None
+        while store.orderbook is None:
+            await store.wait()
+        print(type(store.orderbook))
+        # <class 'pybotters.store.DataStore'>
+```
+
+## FTX
+
+### Subaccount
+
+サブアカウントで取引を行う場合は`pybotters.Client`またはリクエストメソッドの引数`headers`に`FTX-SUBACCOUNT`を指定します。
+
+```python
+async def main():
+    async with pybotters.Client(apis=apis, base_url='https://ftx.com/api', headers={'FTX-SUBACCOUNT': 'my_subaccount_1'}) as client:
+        # REST
+        r = await client.get('/positions') # equal my_subaccount_1
+        r = await client.get('/positions', headers={'FTX-SUBACCOUNT': 'my_subaccount_2'})
+        # WebSocket
+        wstask = await client.ws_connect('wss://ftx.com/ws/', send_json=...) # equal my_subaccount_1
+        wstask = await client.ws_connect('wss://ftx.com/ws/', send_json=..., headers={'FTX-SUBACCOUNT': 'my_subaccount_2'})
+```
+
+> NOTE:  
+本来のFTXの仕様ではWebSocketはヘッダーを指定するものではありませんが、pybottersがそれを判定して自動的にWebSocketの認証メッセージにサブアカウントを付与して送信しています。
+
+### Initialize
+
+FTXのWebSocketはオーダーの初期値が送信されないのでRESTでの初期化が必要です。
+
+データストアの`initialize`メソッドの可変長引数にリクエストのコルーチンを渡します。
+そうすることでオーダーのデータストアの値が更新されます。
+
+また、データストアにポジションを用意していますが、FTXのWebSocketにはポジション情報ありません。
+その代わりに`initialize`メソッドにポジションのエンドポイントを渡すことで、WebSocketの`fills`チャンネル受信時にREST APIを自動フェッチしてデータストアを更新する機能が有効化されます。(※`fills`チャンネルを購読してください。)
+FTXのREST API制限は`30回/1秒`と非常に緩いですが、制限が気になる場合はこの機能は利用しないでください。
+
+```python
+async def main():
+    async with pybotters.Client(apis=apis, base_url='https://ftx.com/api') as client:
+        store = pybotters.FTXDataStore()
+        await store.initialize(
+            client.get('/orders', params={'market': 'BTC-PERP'}),
+            client.get('/positions', params={'showAvgPrice': 'true'}),
+        )
+        wstask = await client.ws_connect(
+            'wss://ftx.com/ws/',
+            send_json=[
+                {'op': 'subscribe', 'channel': 'orders'},
+                {'op': 'subscribe', 'channel': 'fills'},
+            ],
+            hdlr_json=store.onmessage,
+        )
+```
+
+- 対応エンドポイント
+  - オーダー
+    - `/orders`
+    - `/conditional_orders`
+  - ポジション
+    - `/positions` ※ `fills`受信時の自動フェッチを有効化する
