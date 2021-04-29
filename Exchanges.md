@@ -66,7 +66,9 @@ async def main():
 
 ### Subaccount
 
-サブアカウントで取引を行う場合は`pybotters.Client`またはリクエストメソッドの引数`headers`に`FTX-SUBACCOUNT`を指定します。
+サブアカウントで取引を行う場合はヘッダーにサブアカウントの情報を指定します。([FTX APIドキュメント](https://docs.ftx.com/#authentication))
+
+`pybotters.Client`またはリクエストメソッドの引数`headers`に`FTX-SUBACCOUNT`を指定してください。
 
 ```python
 async def main():
