@@ -2,12 +2,146 @@
 
 `pybotters` のAPIリファレンスページです
 
-## `pybotters.Client`
+## Top Level Functions
 
-## `pybotters.store.DataStoreInterface`
+パッケージトップレベルで利用できるHTTPリクエスト関数です。
+これらの関数は同期的に実行されます。
+内部的には`pybotters.Client`をラップしています。
 
-## `pybotters.store.DataStore`
+`pybotters.request`: _(method: str, url: str, *, params: Mapping[str, str] | None = None, data: Any | None = None, apis: Dict[str, List[str]] | str = {  }, **kwargs: Any) -> SyncClientResponse_
 
-## `pybotters.BybitDataStore`
+`pybotters.get`: _(url: str, *, params: Mapping[str, str] | None = None, apis: Dict[str, List[str]] | str = {  }, **kwargs: Any) -> SyncClientResponse_
+
+`pybotters.post`: _(url: str, *, data: Any | None = None, apis: Dict[str, List[str]] | str = {  }, **kwargs: Any) -> SyncClientResponse_
+
+`pybotters.put`: _(url: str, *, data: Any | None = None, apis: Dict[str, List[str]] | str = {  }, **kwargs: Any) -> SyncClientResponse_
+
+`pybotters.delete`: _(url: str, *, data: Any | None = None, apis: Dict[str, List[str]] | str = {  }, **kwargs: Any) -> SyncClientResponse_
+
+`pybotters.ws_connect`: _(url: str, *, send_str: str | List[str] | None = None, send_json: Any | None = None, hdlr_str: WsStrHandler | None = None, hdlr_json: WsJsonHandler | None = None, apis: Dict[str, List[str]] | str = {  }, **kwargs: Any) -> None_
+
+`pybotters.print_handler`: _(msg: Any, ws: ClientWebSocketResponse) -> None_
+
+Usage:
+```python
+r = pybotters.get('https://...', params={'foo': 'bar'}, apis={'example': ['KEY', 'SECRET']})
+print(r.text())
+print(r.json())
+```
+```python
+pybotters.ws_connect('wss://...', send_json={'foo': 'bar'}, hdlr_json=pybotters.print_handler, apis={'example': ['KEY', 'SECRET']})
+# Ctrl+C to break
+```
+
+> NOTE:  
+引数`apis`は[省略できます](https://github.com/MtkN1/pybotters/wiki/Advanced-Usage#apis%E3%81%AE%E6%9A%97%E9%BB%99%E7%9A%84%E3%81%AA%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF)。
+
+## Client
+
+非同期I/OのHTTPリクエストクラスです。
+これらのメソッドは非同期で実行されます。
+
+### class `pybotters.Client`: _(apis: Dict[str, List[str]] | str = {  }, base_url: str = '', **kwargs: Any)_
+
+- `request`: _(method: str, url: str, *, params: Mapping[str, str] | None = None, data: Any | None = None, **kwargs: Any) -> _RequestContextManager_
+- `get`: _(self: Client, url: str, *, params: Mapping[str, str] | None = None, **kwargs: Any) -> _RequestContextManager_
+- `post`: _(self: Client, url: str, *, data: Any | None = None, **kwargs: Any) -> _RequestContextManager_
+- `put`: _(self: Client, url: str, *, data: Any | None = None, **kwargs: Any) -> _RequestContextManager_
+- `delete`: _(self: Client, url: str, *, data: Any | None = None, **kwargs: Any) -> _RequestContextManager_
+- `ws_connect`: _(self: Client, url: str, *, send_str: str | List[str] | None = None, send_json: Any | None = None, hdlr_str: WsStrHandler | None = None, hdlr_json: WsJsonHandler | None = None, **kwargs: Any) -> asyncio.Task_
+
+Usage:
+```python
+async def main():
+    async with pybotters.Client(apis={'example': ['KEY', 'SECRET']}) as client:
+        r = await client.get('https://...', params={'foo': 'bar'})
+        print(await r.json())
+```
+```python
+async def main():
+    async with pybotters.Client(apis={'example': ['KEY', 'SECRET']}) as client:
+        wstask = await client.ws_connect('wss://...', send_json={'foo': 'bar'}, hdlr_json=pybotters.print_handler)
+        await wstask
+        # Ctrl+C to break
+```
+
+> NOTE:  
+引数`apis`は[省略できます](https://github.com/MtkN1/pybotters/wiki/Advanced-Usage#apis%E3%81%AE%E6%9A%97%E9%BB%99%E7%9A%84%E3%81%AA%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF)。
+
+## DataStore
+
+### `pybotters.store.DataStoreInterface`
+
+データストアインターフェースの抽象クラスです。
+それぞれの取引所のクラスが継承します。
+
+- `onmessage`: _(msg: Any, ws: ClientWebSocketResponse) -> None_
+  - クライアントクラス`ws_connect`の引数`send_json`に渡すハンドラ
+- `wait`: _() -> None_
+  - 非同期メソッド。`onmessage`のイベントがあるまで待機する
+
+### `pybotters.store.DataStore`
+
+データストアの抽象クラスです。
+WebSocketの1トピックレベルのデータモデルとして継承します。
+
+- `get`: _(item: Item) -> Dict[str, Any] | None_
+  - 一意のキーを指定してアイテムを取得する。該当がない場合はNoneが返却される
+- `find`: _(query: Item = {  }) -> List[Item]_
+  - キーを指定して一致するアイテムのリストを取得する。指定しない場合は全件を取得する
+- `wait`: _() -> None_
+  - 非同期メソッド。データストアの更新(insert/update/delete)イベントがあるまで待機する
+
+### `pybotters.BybitDataStore`
+
+Bybitのデータストアインターフェース。
+以下のデータストアを持つ。
+
+- `orderbook`
+- `trade`
+- `insurance`
+- `instrument`
+- `kline`
+- `position_inverse`
+- `position_usdt`
+- `execution`
+- `order`
+- `stoporder`
+- `wallet`
+
+専用メソッド
+
+- `initialize`
 
 ## `pybotters.BTCMEXDataStore`
+
+BTCMEXのデータストアインターフェース。
+以下のデータストアを持つ。
+
+- `orderbook`
+- `trade`
+- `instrument`
+- `liquidation`
+- `quote`
+- `order`
+- `position_usdt`
+- `execution`
+- `position`
+- `margin`
+
+### `pybotters.FTXDataStore`
+
+FTXのデータストアインターフェース。
+以下のデータストアを持つ。
+
+- `ticker`
+- `markets`
+- `trades`
+- `orderbook`
+- `fills`
+- `orders`
+- `positions`
+
+専用メソッド
+
+- `initialize`
