@@ -70,7 +70,7 @@ async def main():
 
 ## DataStore
 
-### `pybotters.store.DataStoreInterface`
+### class `pybotters.store.DataStoreInterface`
 
 データストアインターフェースの抽象クラスです。
 それぞれの取引所のクラスが継承します。
@@ -80,7 +80,7 @@ async def main():
 - `wait`: _() -> None_
   - 非同期メソッド。`onmessage`のイベントがあるまで待機します。
 
-### `pybotters.store.DataStore`
+### class `pybotters.store.DataStore`
 
 データストアの抽象クラスです。
 WebSocketの1トピックレベルのデータモデルとして継承します。
@@ -92,7 +92,7 @@ WebSocketの1トピックレベルのデータモデルとして継承します�
 - `wait`: _() -> None_
   - 非同期メソッド。データストアの更新(insert/update/delete)イベントがあるまで待機します。
 
-### `pybotters.BybitDataStore`
+### class `pybotters.BybitDataStore`
 
 Bybitのデータストアインターフェースです。
 以下のデータストアを持っています。
@@ -113,7 +113,7 @@ Bybitのデータストアインターフェースです。
 
 - `initialize`
 
-### `pybotters.BTCMEXDataStore`
+### class `pybotters.BTCMEXDataStore`
 
 BTCMEXのデータストアインターフェース。
 以下のデータストアを持っています。
@@ -129,7 +129,7 @@ BTCMEXのデータストアインターフェース。
 - `position`
 - `margin`
 
-### `pybotters.FTXDataStore`
+### class `pybotters.FTXDataStore`
 
 FTXのデータストアインターフェース。
 以下のデータストアを持っています。
