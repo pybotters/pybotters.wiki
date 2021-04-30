@@ -135,3 +135,24 @@ async def main():
     - `/conditional_orders`
   - ポジション
     - `/positions` ※ `fills`受信時の自動フェッチを有効化する
+
+### DataStore
+
+FTXのデータストアはWebSocketから受信したデータ形式からデータストアとして扱いやすい形式に加工して格納しています。
+特に板情報のデータストアは以下の様に加工しています。
+※それ以外のデータストアは`market`名を付与している程度です。
+
+Example:
+
+```python
+# input data format
+{
+    'asks': [[4114.25, 6.263]],
+    'bids': [[4112.25, 49.29]]
+}
+# store.orderbook.find()
+[
+    {'market': 'BTC-PERP', 'side': 'sell', 'price': 4114.25, 'size': 6.263},
+    {'market': 'BTC-PERP', 'side': 'buy', 'price': 4112.25, 'size': 49.29}
+]
+```
