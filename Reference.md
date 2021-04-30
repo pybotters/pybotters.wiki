@@ -76,9 +76,9 @@ async def main():
 それぞれの取引所のクラスが継承します。
 
 - `onmessage`: _(msg: Any, ws: ClientWebSocketResponse) -> None_
-  - クライアントクラス`ws_connect`の引数`send_json`に渡すハンドラ
+  - クライアントクラス`ws_connect`の引数`send_json`に渡すハンドラです。
 - `wait`: _() -> None_
-  - 非同期メソッド。`onmessage`のイベントがあるまで待機する
+  - 非同期メソッド。`onmessage`のイベントがあるまで待機します。
 
 ### `pybotters.store.DataStore`
 
@@ -86,16 +86,16 @@ async def main():
 WebSocketの1トピックレベルのデータモデルとして継承します。
 
 - `get`: _(item: Item) -> Dict[str, Any] | None_
-  - 一意のキーを指定してアイテムを取得する。該当がない場合はNoneが返却される
+  - 一意のキーを指定してアイテムを取得します。該当がない場合はNoneが返却されます。
 - `find`: _(query: Item = {  }) -> List[Item]_
-  - キーを指定して一致するアイテムのリストを取得する。指定しない場合は全件を取得する
+  - キーを指定して一致するアイテムのリストを取得します。指定しない場合は全件を取得します。
 - `wait`: _() -> None_
-  - 非同期メソッド。データストアの更新(insert/update/delete)イベントがあるまで待機する
+  - 非同期メソッド。データストアの更新(insert/update/delete)イベントがあるまで待機します。
 
 ### `pybotters.BybitDataStore`
 
-Bybitのデータストアインターフェース。
-以下のデータストアを持つ。
+Bybitのデータストアインターフェースです。
+以下のデータストアを持っています。
 
 - `orderbook`
 - `trade`
@@ -113,10 +113,10 @@ Bybitのデータストアインターフェース。
 
 - `initialize`
 
-## `pybotters.BTCMEXDataStore`
+### `pybotters.BTCMEXDataStore`
 
 BTCMEXのデータストアインターフェース。
-以下のデータストアを持つ。
+以下のデータストアを持っています。
 
 - `orderbook`
 - `trade`
@@ -132,7 +132,7 @@ BTCMEXのデータストアインターフェース。
 ### `pybotters.FTXDataStore`
 
 FTXのデータストアインターフェース。
-以下のデータストアを持つ。
+以下のデータストアを持っています。
 
 - `ticker`
 - `markets`
