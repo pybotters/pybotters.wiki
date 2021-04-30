@@ -106,7 +106,9 @@ Bybitのデータストアインターフェースです。
 - `position_usdt`
 - `execution`
 - `order`
+  - アクティブオーダーのみ(約定履歴済みは削除される)
 - `stoporder`
+  - アクティブオーダーのみ(トリガー済みは削除される)
 - `wallet`
 
 専用メソッド
@@ -124,7 +126,7 @@ BTCMEXのデータストアインターフェース。
 - `liquidation`
 - `quote`
 - `order`
-- `position_usdt`
+  - アクティブオーダーのみ(約定履歴済みは削除される)
 - `execution`
 - `position`
 - `margin`
@@ -140,6 +142,7 @@ FTXのデータストアインターフェース。
 - `orderbook`
 - `fills`
 - `orders`
+  - アクティブオーダーのみ(約定履歴済みは削除される)
 - `positions`
 
 専用メソッド
