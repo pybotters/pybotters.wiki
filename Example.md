@@ -90,11 +90,11 @@ async def main():
         store = pybotters.BybitDataStore()
 
         # REST API由来のデータ(オーダー・ポジション・残高)を初期データとしてデータストアに挿入する
-        await store.initialize([
+        await store.initialize(
             client.get('/v2/private/order', params={'symbol': 'BTCUSD'}),
             client.get('/v2/private/position/list', params={'symbol': 'BTCUSD'}),
             client.get('/v2/private/wallet/balance', params={'symbol': 'BTCUSD'}),
-        ])
+        )
 
         # WebSocket接続
         wstask = await client.ws_connect(
