@@ -98,12 +98,16 @@ Bybitのデータストアインターフェースです。
 以下のデータストアを持っています。
 
 - `orderbook`
+  - 専用メソッド
+    - `sorted`
 - `trade`
 - `insurance`
 - `instrument`
 - `kline`
 - `position_inverse`
+  - インバース契約(無期限/先物)用のポジション
 - `position_usdt`
+  - USDT契約用のポジション
 - `execution`
 - `order`
   - アクティブオーダーのみ(約定履歴済みは削除される)
@@ -140,6 +144,8 @@ FTXのデータストアインターフェース。
 - `markets`
 - `trades`
 - `orderbook`
+  - 専用メソッド
+    - `sorted`
 - `fills`
 - `orders`
   - アクティブオーダーのみ(約定履歴済みは削除される)
