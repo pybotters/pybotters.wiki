@@ -294,4 +294,10 @@ print(store.order.find())
 
 **Next Page**
 
-👉[Example Wikiページ](https://github.com/MtkN1/pybotters/wiki/Example) で `pybotters` を利用したbotの実装例を紹介します。
+👉[Example ページ](https://github.com/MtkN1/pybotters/wiki/Example) `pybotters` を利用したbotの実装例
+
+👉[Advanced Usage ページ](https://github.com/MtkN1/pybotters/wiki/Advanced-Usage) `pybotters` のさらなる機能
+
+👉[Exchanges ページ](https://github.com/MtkN1/pybotters/wiki/Exchanges) 各取引所固有の実装方法
+
+👉[Reference ページ](https://github.com/MtkN1/pybotters/wiki/Reference) `pybotters` のAPI一覧
