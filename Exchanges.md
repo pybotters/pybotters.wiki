@@ -156,3 +156,14 @@ Example:
     {'market': 'BTC-PERP', 'side': 'buy', 'price': 4112.25, 'size': 49.29}
 ]
 ```
+
+## GMO Coin
+
+### WebSocket
+
+GMOコインのWebSocketのチャンネル購読は [1秒間1回が上限という制限](https://api.coin.z.com/docs/#restrictions) があります。
+pybottersの通常の仕様は _send_json_ または _send_str_ の送信メッセージは複数を非同期でリクエストされます。
+
+しかしGMOコインにおいては上記のような制限がある為、pybotters側でGMOコインのWebSocketでメッセージを送信する場合自動的に判別をし、この際非同期処理のロックし1秒間の待機が行われます。また正確な1秒間の判別の為GMOコインのPublic API `GET /public/v1/status` でサーバータイムをメッセージ送信毎にリクエストします。
+
+この仕組みについてユーザー側で操作は不要ですが、購読するチャンネル数ごとに1秒間待機が発生することに注意してください。
