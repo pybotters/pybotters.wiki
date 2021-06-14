@@ -134,6 +134,10 @@ Bybitのデータストアインターフェースです。
   - アクティブオーダーのみ(トリガー済みは削除される)
 - `wallet` (Private Topics: `wallet`)
 
+プロパティ
+
+- `timestamp_e6` (Public Topics: `orderBookL2_25`, `orderBookL2_200`, `instrument_info`, `klineV2`, `candle`)
+
 専用メソッド
 
 - `initialize`
@@ -226,4 +230,3 @@ Binanceのデータストアインターフェース(※v0.4.0: Binance Futures 
     - `GET /fapi/v1/openOrders` (DataStore: `order`)
     - `POST /fapi/v1/listenKey` (Property: `listenkey`)
       - プロパティ `listenkey` にlistenKeyが格納され30分ごとに `PUT /fapi/v1/listenKey` のリクエストがスケジュールされる。
-
