@@ -212,6 +212,9 @@ Binanceのデータストアインターフェース(※v0.4.0: Binance Futures 
 - `orderbook` (Market Streams: `depthUpdate`)
   - 専用メソッド
     - `sorted`
+  - 専用プロパティ
+    - `initialized`
+      - REST API(`GET /fapi/v1/depth`)によってinitializeされた場合Trueになる
 - `balance` (User Data Streams: `ACCOUNT_UPDATE`)
 - `position` (User Data Streams: `ACCOUNT_UPDATE`)
 - `order` (User Data Streams: `ORDER_TRADE_UPDATE`)
@@ -225,6 +228,9 @@ Binanceのデータストアインターフェース(※v0.4.0: Binance Futures 
 
 - `initialize`
   - 対応エンドポイント
+    - `GET /fapi/v1/depth` (DataStore: `orderbook`)
+      - [Binance APIドキュメント](https://binance-docs.github.io/apidocs/futures/en/#how-to-manage-a-local-order-book-correctly)に従ってWebSocket接続後にinitializeすること。
+      - `orderbook` データストアの `initialized` がTrueになる。
     - `GET /fapi/v2/balance` (DataStore: `balance`)
     - `GET /fapi/v2/positionRisk` (DataStore: `position`)
     - `GET /fapi/v1/openOrders` (DataStore: `order`)
