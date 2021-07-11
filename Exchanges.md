@@ -54,30 +54,6 @@ async def main():
   - 残高
     - `/v2/private/wallet/balance`
 
-## BTCMEX
-
-### Initialize
-
-BTCMEXのWebSocketは全ての必要な初期値が送信されます。
-その都合上、データストアの生成もWebSocketで初期データを受信したタイミングに行われます。(受信されるまではNoneになります。)
-
-```python
-async def main():
-    async with pybotters.Client() as client:
-        store = pybotters.BTCMEXDataStore()
-        wstask = await client.ws_connect(
-            'wss://www.btcmex.com/realtime',
-            send_json={'op': 'subscribe', 'args': ['orderBookL2_25:XBTUSD']},
-            hdlr_json=store.onmessage,
-        )
-        print(type(store.orderbook))
-        # None
-        while store.orderbook is None:
-            await store.wait()
-        print(type(store.orderbook))
-        # <class 'pybotters.store.DataStore'>
-```
-
 ## FTX
 
 ### Subaccount
@@ -155,6 +131,30 @@ Example:
     {'market': 'BTC-PERP', 'side': 'sell', 'price': 4114.25, 'size': 6.263},
     {'market': 'BTC-PERP', 'side': 'buy', 'price': 4112.25, 'size': 49.29}
 ]
+```
+
+## BitMEX
+
+### Initialize
+
+BitMEXのWebSocketは全ての必要な初期値が送信されます。
+その都合上、データストアの生成もWebSocketで初期データを受信したタイミングに行われます。(受信されるまではNoneになります。)
+
+```python
+async def main():
+    async with pybotters.Client() as client:
+        store = pybotters.BTCMEXDataStore()
+        wstask = await client.ws_connect(
+            'wss://www.btcmex.com/realtime',
+            send_json={'op': 'subscribe', 'args': ['orderBookL2_25:XBTUSD']},
+            hdlr_json=store.onmessage,
+        )
+        print(type(store.orderbook))
+        # None
+        while store.orderbook is None:
+            await store.wait()
+        print(type(store.orderbook))
+        # <class 'pybotters.store.DataStore'>
 ```
 
 ## GMO Coin
