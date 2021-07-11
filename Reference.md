@@ -153,23 +153,6 @@ Bybitのデータストアインターフェースです。
     - `GET /private/linear/position/list` (DataStore: `position_usdt`)
     - `GET /v2/private/wallet/balance` (DataStore: `wallet`)
 
-### class `pybotters.BTCMEXDataStore`
-
-BTCMEXのデータストアインターフェース。
-
-データストア
-
-- `orderbook`
-- `trade`
-- `instrument`
-- `liquidation`
-- `quote`
-- `order`
-  - アクティブオーダーのみ(約定・キャンセル済みは削除される)
-- `execution`
-- `position`
-- `margin`
-
 ### class `pybotters.FTXDataStore`
 
 FTXのデータストアインターフェース。
@@ -236,3 +219,20 @@ Binanceのデータストアインターフェース(※v0.4.0: Binance Futures 
     - `GET /fapi/v1/openOrders` (DataStore: `order`)
     - `POST /fapi/v1/listenKey` (Property: `listenkey`)
       - プロパティ `listenkey` にlistenKeyが格納され30分ごとに `PUT /fapi/v1/listenKey` のリクエストがスケジュールされる。
+
+### class `pybotters.BitMEXDataStore`
+
+BitMEXのデータストアインターフェース。
+
+データストア
+
+- `orderbook`
+- `trade`
+- `instrument`
+- `liquidation`
+- `quote`
+- `order`
+  - アクティブオーダーのみ(約定・キャンセル済みは削除される)
+- `execution`
+- `position`
+- `margin`
