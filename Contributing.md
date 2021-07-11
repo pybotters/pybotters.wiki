@@ -116,6 +116,14 @@ pytest
 
 pybottersをForkして、[developブランチ](https://github.com/MtkN1/pybotters/tree/develop) を元にコードは作成してください。
 Pull Requestは同ブランチに対して行ってください。
+またコミットメッセージはできれば、「英文～～～ (#存在する関連イシュー番号)」で行ってください。
+
+### 参考 クローン～developブランチチェックアウト
+
+```sh
+git clone https://github.com/[YourAccountName]/pybotters
+git checkout develop
+```
 
 設計思想や細かい変数名のデザインなどは、レビューし修正コードを提案します。
 お気軽にプルリクください！
