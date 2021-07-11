@@ -293,3 +293,5 @@ print(store.order.find())
 👉[Exchanges ページ](https://github.com/MtkN1/pybotters/wiki/Exchanges) 各取引所固有の実装方法
 
 👉[Reference ページ](https://github.com/MtkN1/pybotters/wiki/Reference) `pybotters` のAPI一覧
+
+👉[Contributing ページ](https://github.com/MtkN1/pybotters/wiki/Contributing) `pybotters` の開発に参加したい方へ
