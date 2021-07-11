@@ -3,7 +3,16 @@
 pybottersはオープンソースソフトウェアですので、どなたでも開発に参加できます。
 当プロジェクトに参加する方法や選定しているツールなどの環境構築する方法を記載します。
 
-## Python 3.7
+## Table of Content
+
+- [Python](#python)
+- [poetry](#poetry)
+- [Formatter, Linter](#formatter-linter)
+- [Testing](#testing)
+- [Pull Request](#pull-request)
+- [Incentive(?)](#incentive)
+
+## Python
 
 pybottersはPython 3.7以上を対象としています。
 可能な限り最新のPython 3.7でコーディングを行ってください。
