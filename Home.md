@@ -36,7 +36,6 @@ asyncio.run(main())
 ```python
 apis = {
     'bybit': ['BYBIT_API_KEY', 'BYBIT_API_SECRET'],
-    'btcmex': ['BTCMEX_API_KEY', 'BTCMEX_API_SECRET'],
     'binance': ['BINANCE_API_KEY', 'BINANCE_API_SECRET'],
     '...': ['...', '...'],
 }
@@ -54,7 +53,6 @@ asyncio.run(main())
 ```JSON
 {
     "bybit": ["BYBIT_API_KEY", "BYBIT_API_SECRET"],
-    "btcmex": ["BTCMEX_API_KEY", "BTCMEX_API_SECRET"],
     "binance": ["BINANCE_API_KEY", "BINANCE_API_SECRET"],
     "....": ["...", "..."]
 }
@@ -73,7 +71,6 @@ async def main():
 | Bybit | `bybit`<br>`bybit_testnet` | [LINK](https://bybit-exchange.github.io/docs/inverse) |
 | Binance | `binance`<br>`binance_testnet` | [LINK](https://binance-docs.github.io/apidocs/spot/en/) |
 | FTX  | `ftx` | [LINK](https://docs.ftx.com/) |
-| BTCMEX | `btcmex` | [LINK](https://help.btcmex.com/hc/ja/articles/360035945452-API) |
 | BitMEX  | `bitmex`<br>`bitmex_testnet` | [LINK](https://www.bitmex.com/app/apiOverview) |
 | bitFlyer  | `bitflyer` | [LINK](https://lightning.bitflyer.com/docs) |
 | GMO Coin  | `gmocoin` | [LINK](https://api.coin.z.com/docs/) |
