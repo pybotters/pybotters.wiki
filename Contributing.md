@@ -30,7 +30,7 @@ wget https://www.python.org/ftp/python/3.7.11/Python-3.7.11.tgz
 # https://www.python.org/downloads/source/
 tar -xf Python-3.7.11.tgz
 
-# 3. Build.
+# 3. Build, Install.
 cd Python-3.7.11
 ./configure --prefix=${HOME}/.local && make && make altinstall
 
@@ -78,6 +78,7 @@ balck .
 #     "python.formatting.provider": "black",
 #     "editor.formatOnSave": true
 # }
+```
 
 ### 参考 flake8の適用方法
 ```sh
@@ -103,7 +104,7 @@ flake8 .
 
 ### テストの基準
 
-- 現状、DataStoreに関するテストは省いています。(※開発速度優先の為。正式版リリースまでには対応する予定)
+- 現状、DataStoreに関するテストコードは省いています。(※開発速度優先の為。正式版リリースまでには対応する予定)
 - それ以外の部分についてはテストを追加してください。
 - 外部との通信部分はモック化してください。
 
@@ -114,7 +115,7 @@ pytest
 
 ## Pull Request
 
-pybottersをForkして、[developブランチ](https://github.com/MtkN1/pybotters/tree/develop) を元にコードは作成してください。
+pybottersをForkして、[developブランチ](https://github.com/MtkN1/pybotters/tree/develop) を元にコードを作成してください。
 Pull Requestは同ブランチに対して行ってください。
 またコミットメッセージはできれば、「英文～～～ (#存在する関連イシュー番号)」で行ってください。
 
