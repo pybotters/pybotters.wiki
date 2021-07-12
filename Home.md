@@ -66,16 +66,17 @@ async def main():
 
 各取引所に対応する `apis` のキー名は、こちらの表から設定してください。
 
-| Exchange | `apis` Key Name | API docs |
-| --- | --- | --- |
-| Bybit | `bybit`<br>`bybit_testnet` | [LINK](https://bybit-exchange.github.io/docs/inverse) |
-| Binance | `binance`<br>`binance_testnet` | [LINK](https://binance-docs.github.io/apidocs/spot/en/) |
-| FTX  | `ftx` | [LINK](https://docs.ftx.com/) |
-| BitMEX  | `bitmex`<br>`bitmex_testnet` | [LINK](https://www.bitmex.com/app/apiOverview) |
-| bitFlyer  | `bitflyer` | [LINK](https://lightning.bitflyer.com/docs) |
-| GMO Coin  | `gmocoin` | [LINK](https://api.coin.z.com/docs/) |
-| Liquid  | `liquid` | [LINK](https://document.liquid.com/) |
-| bitbank  | `bitbank` | [LINK](https://docs.bitbank.cc/) |
+| Exchange | `apis` Key Name                |
+| -------- | ------------------------------ |
+| Bybit    | `bybit`<br>`bybit_testnet`     |
+| Binance  | `binance`<br>`binance_testnet` |
+| FTX      | `ftx`                          |
+| Phemex   | `phemex`<br/>`phemex_testnet`  |
+| BitMEX   | `bitmex`<br>`bitmex_testnet`   |
+| bitFlyer | `bitflyer`                     |
+| GMO Coin | `gmocoin`                      |
+| Liquid   | `liquid`                       |
+| bitbank  | `bitbank`                      |
 
 ## REST API
 
@@ -290,7 +291,7 @@ print(store.order.find())
 
 👉[Advanced Usage ページ](https://github.com/MtkN1/pybotters/wiki/Advanced-Usage) `pybotters` のさらなる機能
 
-👉[Exchanges ページ](https://github.com/MtkN1/pybotters/wiki/Exchanges) 各取引所固有の実装方法
+👉[Exchanges ページ](https://github.com/MtkN1/pybotters/wiki/Exchanges) `pybotters` での各取引所固有の実装方法
 
 👉[Reference ページ](https://github.com/MtkN1/pybotters/wiki/Reference) `pybotters` のAPI一覧
 
