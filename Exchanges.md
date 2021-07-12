@@ -74,7 +74,7 @@ async def main():
 ```
 
 > NOTE:  
-本来のFTXの仕様ではWebSocketはヘッダーを指定するものではありませんが、pybottersがそれを判定して自動的にWebSocketの認証メッセージにサブアカウントを付与して送信しています。
+> 本来のFTXの仕様ではWebSocketはヘッダーを指定するものではありませんが、pybottersがそれを判定して自動的にWebSocketの認証メッセージにサブアカウントを付与して送信しています。
 
 ### Initialize
 
@@ -143,9 +143,9 @@ BitMEXのWebSocketは全ての必要な初期値が送信されます。
 ```python
 async def main():
     async with pybotters.Client() as client:
-        store = pybotters.BTCMEXDataStore()
+        store = pybotters.BitMEXDataStore()
         wstask = await client.ws_connect(
-            'wss://www.btcmex.com/realtime',
+            'wss://www.bitmex.com/realtime',
             send_json={'op': 'subscribe', 'args': ['orderBookL2_25:XBTUSD']},
             hdlr_json=store.onmessage,
         )
@@ -156,6 +156,49 @@ async def main():
         print(type(store.orderbook))
         # <class 'pybotters.store.DataStore'>
 ```
+
+## bitbank
+
+### WebSocket
+
+bitbankのWebSocket APIは[Socket.IOによって実装されています](https://github.com/bitbankinc/bitbank-api-docs/blob/master/public-stream_JP.md#api-%E6%A6%82%E8%A6%81)。
+pybottersのaiohttp基盤なのでSocket.IOクライアントには対応していません。とは言っても高レベルなSocket.IOクライアントを利用できないだけで大枠のWebSocketという規格としては同じです。なのでデータの送受信プロトコルを低レベルで記述することで接続が可能です。
+
+サンプルコード (任意でwhile True内のコメントアウトを変更してください)
+
+```python
+async def main():
+    async with pybotters.Client() as client:
+        store = pybotters.bitbankDataStore()
+        wstask = await client.ws_connect(
+            'wss://stream.bitbank.cc/socket.io/?EIO=3&transport=websocket',
+            send_str=[
+                '42["join-room","ticker_xrp_jpy"]',
+                '42["join-room","transactions_xrp_jpy"]',
+                '42["join-room","depth_whole_xrp_jpy"]',
+            ],
+            hdlr_str=store.onmessage,
+        )
+        while True:
+            # Transactions
+            # await store.transactions.wait()
+            # pybotters.print(store.transactions.find()[-1])
+
+            # Depth
+            await store.depth.wait()
+            pybotters.print({k:v[:6] for k, v in store.depth.sorted().items()})
+
+            # Ticker
+            # await store.ticker.wait()
+            # pybotters.print(store.ticker.find())
+```
+
+ポイントは
+- URLに `EIO=3&transport=websocket` といったクエリパラメーターを付与すること
+- 購読は `send_str` 引数を利用して配列形式の文字列に `42` プレフィックスを付けること
+- DataStoreのハンドラは `hdlr_str` 引数を利用すること
+
+これによってSocket.IOプロトコルでWebSocketに接続でき、DataStoreのハンドラもSocket.IOの解釈に対応している為データを保管できます。
 
 ## GMO Coin
 
