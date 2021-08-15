@@ -88,13 +88,14 @@ pybotters.ws_connect('wss://...', send_json={'foo': 'bar'}, hdlr_json=pybotters.
 
 ## DataStore
 
-### class `pybotters.store.DataStoreInterface`
+### class `pybotters.store.DataStoreManager`
 
-データストアインターフェースの抽象クラスです。
+データストアマネージャーの抽象クラスです。
+データストアの作成・参照・ハンドリングなどの役割を持ちます。
 それぞれの取引所のクラスが継承します。
 
 - `onmessage`: _(msg: Any, ws: ClientWebSocketResponse) -> None_
-  - クライアントクラス`ws_connect`の引数`send_json`に渡すハンドラです。
+  - `Client`クラス`ws_connect`メソッドの引数`send_json`に渡すハンドラです。
 - `wait`: _() -> None_
   - 非同期メソッド。`onmessage`のイベントがあるまで待機します。
 
@@ -112,7 +113,7 @@ WebSocketの1トピックレベルのデータモデルとして継承します�
 
 ### class `pybotters.BybitDataStore`
 
-Bybitのデータストアインターフェースです。
+Bybitのデータストアマネージャーです。
 
 データストア
 
@@ -155,7 +156,7 @@ Bybitのデータストアインターフェースです。
 
 ### class `pybotters.FTXDataStore`
 
-FTXのデータストアインターフェース。
+FTXのデータストアマネージャー。
 
 データストア
 
@@ -181,7 +182,7 @@ FTXのデータストアインターフェース。
 
 ### class `pybotters.BinanceDataStore`
 
-Binanceのデータストアインターフェース(※v0.4.0: Binance Futures USDⓈ-Mのみ)
+Binanceのデータストアマネージャー(※v0.4.0: Binance Futures USDⓈ-Mのみ)
 
 データストア
 
@@ -222,7 +223,7 @@ Binanceのデータストアインターフェース(※v0.4.0: Binance Futures 
 
 ### class `pybotters.BitMEXDataStore`
 
-BitMEXのデータストアインターフェース。
+BitMEXのデータストアマネージャー。
 
 データストア
 
@@ -236,3 +237,29 @@ BitMEXのデータストアインターフェース。
 - `execution`
 - `position`
 - `margin`
+
+### class `pybotters.GMOCoinDataStore`
+
+GMOコインのデータストアマネージャー。
+
+データストア
+
+- `ticker` (Public WebSocket API: `ticker`)
+- `orderbooks` (Public WebSocket API: `orderbooks`)
+  - 専用メソッド
+    - `sorted`
+- `trades` (Public WebSocket API: `trades`)
+- `orders` (Private WebSocket API: `orders`)
+  - アクティブオーダーのみ(約定・キャンセル済みは削除される)
+- `positions` (Private WebSocket API: `positions`)
+- `executions` (Private WebSocket API: `executions`)
+- `position_summary` (Private WebSocket API: `position_summary`)
+
+専用メソッド
+
+- `initialize`
+  - 対応エンドポイント
+    - `GET /private/v1/latestExecutions` (DataStore: `executions`)
+    - `GET /private/v1/activeOrders` (DataStore: `orders`)
+    - `GET /private/v1/openPositions` (DataStore: `positions`)
+    - `GET /private/v1/positionSummary` (DataStore: `position_summary`)
