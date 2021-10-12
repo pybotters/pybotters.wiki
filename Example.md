@@ -162,3 +162,110 @@ if __name__ == '__main__':
     except KeyboardInterrupt:
         pass
 ```
+
+## FTX
+
+### MOVE市場のWebSocketを自動購読・解除するカスタムハンドラのサンプル
+
+特にデイリーMOVE市場は毎日上場・満期が発生するが、`markets`チャンネルで配信される情報に合わせて他のWebSocketチャンネル(`ticker`,`trades`,`orderbook`)を自動的に購読・解除する。
+main関数においては、`orderbook`ストアに存在する市場をチェックしている。
+
+```py
+import asyncio
+import pybotters
+from collections import defaultdict
+from rich.console import Console
+
+console = Console()
+
+class FTXMoveHandler:
+    def __init__(self, store: pybotters.FTXDataStore):
+        self.store = store
+        self.subscribed = defaultdict(set)
+
+    async def onmessage(self, msg, ws: pybotters.aiohttp.ClientWebSocketResponse):
+        # store onmessage
+        self.store.onmessage(msg, ws)
+
+        # custom onmessage
+        if "data" not in msg:
+            # subscribed or unsubscribed message
+            if msg["type"] != "pong":
+                console.log("receive message:")
+                console.log(f"< {msg}")
+            if msg["type"] == "subscribed":
+                if market := msg.get("market"):
+                    self.subscribed[market].add(msg["channel"])
+            elif msg["type"] == "unsubscribed":
+                if market := msg.get("market"):
+                    if msg["channel"] in self.subscribed[market]:
+                        self.subscribed[market].remove(msg["channel"])
+                        if not len(self.subscribed[market]):
+                            del self.subscribed[market]
+                    # delete unsubscribed market records
+                    result = self.store[msg["channel"]].find({"market": market})
+                    self.store[msg["channel"]]._delete(result)
+        else:
+            # markets channel message
+            if msg.get("channel") == "markets":
+                # prepare
+                move_markets = {}
+                markets = msg["data"]["data"]
+                for market in markets.values():
+                    if future := market.get("future"):
+                        # if future["type"] == "move" and future["group"] == "daily": # for daily
+                        if future["type"] == "move":
+                            move_markets[future["name"]] = future
+                # request subscribe
+                for market in move_markets.values():
+                    if market["name"] not in self.subscribed:
+                        requests = [
+                            {"op": "subscribe", "channel": "ticker", "market": market["name"]},
+                            {"op": "subscribe", "channel": "trades", "market": market["name"]},
+                            {"op": "subscribe", "channel": "orderbook", "market": market["name"]},
+                        ]
+                        for req in requests:
+                            console.log("send message:")
+                            console.log(f'> {req}')
+                            await ws.send_json(req)
+                # request unsubscribe
+                for market in self.subscribed:
+                    if market not in move_markets:
+                        requests = [
+                            {"op": "unsubscribe", "channel": "ticker", "market": market},
+                            {"op": "unsubscribe", "channel": "trades", "market": market},
+                            {"op": "unsubscribe", "channel": "orderbook", "market": market},
+                        ]
+                        for req in requests:
+                            console.log("send message:")
+                            console.log(f'> {req}')
+                            await ws.send_json(req)
+
+async def main():
+    async with pybotters.Client() as client:
+        store = pybotters.FTXDataStore()
+        handler = FTXMoveHandler(store)
+        wstask = await client.ws_connect(
+            "wss://ftx.com/ws",
+            send_json={"op": "subscribe", "channel": "markets"},
+            hdlr_json=handler.onmessage,
+        )
+
+        # check markets in orderbook store
+        orderbook_markets = set()
+        while True: # Ctrl+C to break
+            current = set(x["market"] for x in store.orderbook.find())
+            if current != orderbook_markets:
+                orderbook_markets = current
+                console.log("current orderbook markets:")
+                console.log(orderbook_markets)
+            await store.orderbook.wait()
+        """
+        bot logic or anyting ...
+        """
+
+try:
+    asyncio.run(main())
+except KeyboardInterrupt:
+    pass
+```
