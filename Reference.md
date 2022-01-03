@@ -25,12 +25,14 @@
 - *coroutine async-with*  `post`: _(self: Client, url: str, *, data: Any | None = None, **kwargs: Any) -> _RequestContextManager_
 - *coroutine async-with*  `put`: _(self: Client, url: str, *, data: Any | None = None, **kwargs: Any) -> _RequestContextManager_
 - *coroutine async-with*  `delete`: _(self: Client, url: str, *, data: Any | None = None, **kwargs: Any) -> _RequestContextManager_
-- *coroutine async-with*  `ws_connect`: _(self: Client, url: str, *, send_str: str | List[str] | None = None, send_json: Any | None = None, hdlr_str: WsStrHandler | None = None, hdlr_json: WsJsonHandler | None = None, **kwargs: Any) -> asyncio.Task_
+- *coroutine*  `ws_connect`: _(self: Client, url: str, *, send_str: str | list[str] | None = None, send_bytes: bytes | list[bytes] | None = None, send_json: Any | None = None, hdlr_str: WsStrHandler | None = None, hdlr_bytes: WsBytesHandler | None = None, hdlr_json: WsJsonHandler | None = None, **kwargs: Any) -> asyncio.Task_
   - url - WebSocket URL
   - send_str - WebSocketで送信する文字列。文字列、または文字列のリスト形式(optional)
   - send_json - WebSocketで送信する辞書オブジェクト。辞書、または辞書のリスト形式(optional)
+  - send_bytes- WebSocketで送信するバイナリ。バイナリ、またはバイナリのリスト形式(optional)
   - hdlr_str - WebSocketの受信データをハンドリングする関数。第1引数 `msg` に _str_型, 第2引数 `ws` に _WebSocketClientResponse_ 型の変数が渡されます(optional)
   - hdlr_json - WebSocketの受信データをハンドリングする関数。第1引数 `msg` に _Any_ 型(JSON-like), 第2引数 `ws` に _WebSocketClientResponse_ 型の変数が渡されます(optional)
+  - hdlr_bytes- WebSocketの受信データをハンドリングする関数。第1引数 `msg` に _bytes_ 型, 第2引数 `ws` に _WebSocketClientResponse_ 型の変数が渡されます(optional)
   - headers - リクエストヘッダー(optional)
   - auth - API自動認証の機能の有効/無効。デフォルトで有効。`auth=None`を指定することで無効になります(optional)
   - **kwargs - aiohttp.ClientSession.ws_connectに渡されるキーワード引数(optional)
@@ -94,6 +96,13 @@ pybotters.ws_connect('wss://...', send_json={'foo': 'bar'}, hdlr_json=pybotters.
 データストアの作成・参照・ハンドリングなどの役割を持ちます。
 それぞれの取引所のクラスが継承します。
 
+引数
+
+- `auto_cast`: _bool = False_
+  - 生成するデータストアに渡すデフォルトの `auto_cast` 値。
+
+メソッド
+
 - `onmessage`: _(msg: Any, ws: ClientWebSocketResponse) -> None_
   - `Client`クラス`ws_connect`メソッドの引数`send_json`に渡すハンドラです。
 - `wait`: _() -> None_
@@ -104,6 +113,13 @@ pybotters.ws_connect('wss://...', send_json={'foo': 'bar'}, hdlr_json=pybotters.
 データストアの抽象クラスです。
 WebSocketの1トピックレベルのデータモデルとして継承します。
 
+引数
+
+- `auto_cast`: _bool = False_
+  - `True`の場合、データストアに格納されるデータが __文字列型の数字__ であれば __数値__ (intまたはfloat)に変換します。全てのデータを変換可能か検証するので、データの挿入や更新のパフォーマンスが `False` の場合より低下します。
+
+メソッド
+
 - `get`: _(item: Item) -> Dict[str, Any] | None_
   - 一意のキーを指定してアイテムを取得します。該当がない場合はNoneが返却されます。
 - `find`: _(query: Item = {  }) -> List[Item]_
@@ -111,9 +127,83 @@ WebSocketの1トピックレベルのデータモデルとして継承します�
 - `wait`: _() -> None_
   - 非同期メソッド。データストアの更新(insert/update/delete)イベントがあるまで待機します。
 
+### class `pybotters.BybitInverseDataStore`
+
+Bybit Inverse契約のデータストアマネージャーです。
+
+データストア
+
+- `orderbook` (Public Topics: `orderBookL2_25`, `orderBookL2_200`)
+  - 専用メソッド
+    - `sorted`
+- `trade` (Public Topics: `trade`)
+- `insurance` (Public Topics: `insurance`)
+- `instrument` (Public Topics: `instrument_info`)
+- `kline` (Public Topics: `klineV2`)
+- `position` (Public Topics: `position`)
+  - 専用メソッド
+    - `one`
+    - `both`
+- `execution` (Private Topics: `execution`)
+- `order` (Private Topics: `order`)
+  - アクティブオーダーのみ(約定・キャンセル済みは削除される)
+- `stoporder` (Private Topics: `stop_order`)
+  - アクティブオーダーのみ(トリガー済みは削除される)
+
+プロパティ
+
+- `timestamp_e6` (Public Topics: `orderBookL2_25`, `orderBookL2_200`, `instrument_info`, `klineV2`)
+
+専用メソッド
+
+- `initialize`
+  - 対応エンドポイント
+    - `GET /v2/private/order` (DataStore: `order`)
+    - `GET /futures/private/order` (DataStore: `order`)
+    - `GET /v2/private/stop-order` (DataStore: `stoporder`)
+    - `GET /futures/private/stop-order` (DataStore: `stoporder`)
+    - `GET /v2/private/position/list` (DataStore: `position`)
+    - `GET /futures/private/position/list` (DataStore: `position`)
+
+### class `pybotters.BybitUSDTDataStore`
+
+Bybit USDT契約のデータストアマネージャーです。
+
+データストア
+
+- `orderbook` (Public Topics: `orderBookL2_25`, `orderBookL2_200`)
+  - 専用メソッド
+    - `sorted`
+- `trade` (Public Topics: `trade`)
+- `instrument` (Public Topics: `instrument_info`)
+- `kline` (Public Topics: `candle`)
+- `position` (Private Topics: `position`)
+  - 専用メソッド
+    - `one`
+    - `both`
+- `execution` (Private Topics: `execution`)
+- `order` (Private Topics: `order`)
+  - アクティブオーダーのみ(約定・キャンセル済みは削除される)
+- `stoporder` (Private Topics: `stop_order`)
+  - アクティブオーダーのみ(トリガー済みは削除される)
+- `wallet` (Private Topics: `wallet`)
+
+プロパティ
+
+- `timestamp_e6` (Public Topics: `orderBookL2_25`, `orderBookL2_200`, `instrument_info`, `candle`)
+
+専用メソッド
+
+- `initialize`
+  - 対応エンドポイント
+    - `GET /private/linear/order/search` (DataStore: `order`)
+    - `GET /private/linear/stop-order/search` (DataStore: `stoporder`)
+    - `GET /private/linear/position/list` (DataStore: `position_usdt`)
+    - `GET /v2/private/wallet/balance` (DataStore: `wallet`)
+
 ### class `pybotters.BybitDataStore`
 
-Bybitのデータストアマネージャーです。
+(廃止予定) Bybit Inverse/USDT共通のデータストアマネージャーです。
 
 データストア
 
@@ -248,6 +338,8 @@ GMOコインのデータストアマネージャー。
 - `orderbooks` (Public WebSocket API: `orderbooks`)
   - 専用メソッド
     - `sorted`
+  - 専用プロパティ
+    - `timestamp`
 - `trades` (Public WebSocket API: `trades`)
 - `orders` (Private WebSocket API: `orders`)
   - アクティブオーダーのみ(約定・キャンセル済みは削除される)
