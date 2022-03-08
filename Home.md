@@ -37,6 +37,7 @@ asyncio.run(main())
 apis = {
     'bybit': ['BYBIT_API_KEY', 'BYBIT_API_SECRET'],
     'binance': ['BINANCE_API_KEY', 'BINANCE_API_SECRET'],
+    'okx': ['OKX_API_KEY', 'OKX_API_SECRET', 'OKX_API_PASSPHRASE'],
     '...': ['...', '...'],
 }
 
@@ -54,6 +55,7 @@ asyncio.run(main())
 {
     "bybit": ["BYBIT_API_KEY", "BYBIT_API_SECRET"],
     "binance": ["BINANCE_API_KEY", "BINANCE_API_SECRET"],
+    "okx": ["OKX_API_KEY", "OKX_API_SECRET", "OKX_API_PASSPHRASE"],
     "....": ["...", "..."]
 }
 ```
@@ -66,17 +68,19 @@ async def main():
 
 各取引所に対応する `apis` のキー名は、こちらの表から設定してください。
 
-| Exchange | `apis` Key Name                |
-| -------- | ------------------------------ |
-| Bybit    | `bybit`<br>`bybit_testnet`     |
-| Binance  | `binance`<br>`binance_testnet` |
-| FTX      | `ftx`                          |
-| Phemex   | `phemex`<br/>`phemex_testnet`  |
-| BitMEX   | `bitmex`<br>`bitmex_testnet`   |
-| bitFlyer | `bitflyer`                     |
-| GMO Coin | `gmocoin`                      |
-| Liquid   | `liquid`                       |
-| bitbank  | `bitbank`                      |
+| Exchange  | `apis` Key Name                |
+| --------- | ------------------------------ |
+| Bybit     | `bybit`<br>`bybit_testnet`     |
+| Binance   | `binance`<br>`binance_testnet` |
+| FTX       | `ftx`                          |
+| Phemex    | `phemex`<br/>`phemex_testnet`  |
+| OKX       | `okx`                          |
+| BitMEX    | `bitmex`<br>`bitmex_testnet`   |
+| bitFlyer  | `bitflyer`                     |
+| GMO Coin  | `gmocoin`                      |
+| Liquid    | `liquid`                       |
+| bitbank   | `bitbank`                      |
+| Coincheck | `coincheck`                    |
 
 ## REST API
 
