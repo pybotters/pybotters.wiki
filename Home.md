@@ -73,8 +73,8 @@ async def main():
 | Bybit     | `bybit`<br>`bybit_testnet`     |
 | Binance   | `binance`<br>`binance_testnet` |
 | FTX       | `ftx`                          |
-| Phemex    | `phemex`<br/>`phemex_testnet`  |
-| OKX       | `okx`                          |
+| Phemex    | `phemex`<br>`phemex_testnet`   |
+| OKX       | `okx`<br>`okx_demo`            |
 | BitMEX    | `bitmex`<br>`bitmex_testnet`   |
 | bitFlyer  | `bitflyer`                     |
 | GMO Coin  | `gmocoin`                      |
